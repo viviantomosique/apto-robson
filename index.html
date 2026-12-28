@@ -78,9 +78,14 @@
       margin-bottom: 14px;
     }
 
-    header img {
-      max-width: 100%;
-      height: auto;
+    header img { max-width: 100%; height: auto; }
+
+    .sync-status {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 12px;
+      min-height: 18px;
     }
 
     .controls {
@@ -88,7 +93,7 @@
       flex-wrap: wrap;
       justify-content: center;
       gap: 8px;
-      margin: 24px 0 6px;
+      margin: 16px 0 6px;
     }
 
     .filter-btn {
@@ -107,9 +112,7 @@
       color: #fff;
     }
 
-    .course {
-      margin-top: 32px;
-    }
+    .course { margin-top: 32px; }
 
     .course-title {
       font-family: 'Cormorant Garamond', Georgia, serif;
@@ -129,9 +132,7 @@
       background: var(--rule);
     }
 
-    .menu-list {
-      list-style: none;
-    }
+    .menu-list { list-style: none; }
 
     .menu-row {
       display: flex;
@@ -156,11 +157,7 @@
       min-width: 0;
     }
 
-    .item-name {
-      font-size: 14.5px;
-      font-weight: 500;
-      color: var(--ink);
-    }
+    .item-name { font-size: 14.5px; font-weight: 500; color: var(--ink); }
 
     .item-giver {
       font-size: 11.5px;
@@ -170,12 +167,6 @@
       padding: 2px 8px;
       border-radius: 999px;
       border: 1px solid var(--rule);
-    }
-
-    .item-actions {
-      display: flex;
-      gap: 6px;
-      flex-shrink: 0;
     }
 
     .action-btn {
@@ -188,12 +179,10 @@
       color: #fff;
       transition: background 0.15s ease;
     }
-
     .action-btn:hover:not(:disabled) {
       background: var(--slate-dark);
       border-color: var(--slate-dark);
     }
-
     .action-btn:disabled {
       background: #e3e7ea;
       border-color: #cfd7dd;
@@ -201,7 +190,6 @@
       cursor: not-allowed;
     }
 
-    /* Sobremesa / Pix livre */
     .dessert-box {
       margin-top: 38px;
       padding-top: 26px;
@@ -213,10 +201,7 @@
     }
 
     @media (max-width: 560px) {
-      .dessert-box {
-        grid-template-columns: 1fr;
-        text-align: center;
-      }
+      .dessert-box { grid-template-columns: 1fr; text-align: center; }
       .qr-box { margin: 0 auto; }
     }
 
@@ -242,13 +227,7 @@
       text-align: center;
     }
 
-    .qr-box img {
-      width: 146px;
-      height: 146px;
-      object-fit: contain;
-      display: block;
-    }
-
+    .qr-box img { width: 146px; height: 146px; object-fit: contain; display: block; }
     .qr-box small {
       display: block;
       margin-top: 4px;
@@ -258,7 +237,6 @@
       color: var(--muted);
     }
 
-    /* Modal de reserva com nome opcional */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -269,10 +247,7 @@
       padding: 16px;
       z-index: 50;
     }
-
-    .modal-backdrop.open {
-      display: flex;
-    }
+    .modal-backdrop.open { display: flex; }
 
     .modal-box {
       background: var(--menu-bg);
@@ -317,16 +292,7 @@
       margin-bottom: 18px;
     }
 
-    .modal-box input:focus {
-      outline: none;
-      border-color: var(--slate-dark);
-    }
-
-    .modal-actions {
-      display: flex;
-      justify-content: flex-end;
-      gap: 8px;
-    }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
 
     .btn-cancel {
       background: transparent;
@@ -337,12 +303,6 @@
       font-size: 12.5px;
       cursor: pointer;
     }
-
-    @media print {
-      body { background: #fff; padding: 0; }
-      .menu-sheet { box-shadow: none; border: none; max-width: 100%; }
-      .controls, .item-actions { display: none; }
-    }
   </style>
 </head>
 <body>
@@ -352,6 +312,8 @@
       <h1>Casa do Robson</h1>
       <img src="palette.png" alt="Paleta de Cores" width="500"/>
     </header>
+
+    <div class="sync-status" id="sync-status"></div>
 
     <nav class="controls" aria-label="Filtrar categorias">
       <button class="filter-btn active" data-cat="all" onclick="setFilter('all', this)">Lista completa</button>
@@ -376,7 +338,6 @@
     </section>
   </article>
 
-  <!-- Modal para confirmar reserva e nome opcional -->
   <div class="modal-backdrop" id="reserve-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
     <div class="modal-box">
       <h3 id="modal-title">Reservar presente</h3>
@@ -385,13 +346,14 @@
       <input type="text" id="giver-name" placeholder="Ex.: Ana Paula (ou deixe em branco)" maxlength="60" />
       <div class="modal-actions">
         <button class="btn-cancel" type="button" onclick="closeModal()">Cancelar</button>
-        <button class="action-btn" type="button" onclick="confirmReservation()">Confirmar reserva</button>
+        <button class="action-btn" id="confirm-btn" type="button" onclick="confirmReservation()">Confirmar reserva</button>
       </div>
     </div>
   </div>
 
   <script>
-    const WHATSAPP = "5515998883175";
+    // Cole aqui a URL do App da Web do Google Apps Script para bloquear para todos os convidados
+    const API_URL = "https://script.google.com/macros/s/AKfycbzM6ikyfL4rPxrjitl2sCS6u_Pdi4FU1MtDKKCR0Ll3ylZE-xpSS0IuTDwfilrnUzUk7A/exec";
     const STORAGE_KEY = "robson_menu_reservations";
 
     const COURSES = [
@@ -470,9 +432,31 @@
     ];
 
     let activeFilter = "all";
-    // Estrutura: { "1": { name: "Ana Paula" }, "4": { name: "" } }
     let reservations = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
     let pendingItem = null;
+
+    function setStatus(text) {
+      document.getElementById("sync-status").textContent = text;
+    }
+
+    async function loadReservations() {
+      if (!API_URL) {
+        setStatus("Modo local: configure API_URL para sincronizar entre todos os convidados.");
+        renderMenu();
+        return;
+      }
+      setStatus("Atualizando lista de presentes...");
+      try {
+        const res = await fetch(API_URL);
+        const data = await res.json();
+        reservations = data || {};
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(reservations));
+        setStatus("Lista sincronizada.");
+      } catch (e) {
+        setStatus("Não foi possível atualizar agora; exibindo última cópia.");
+      }
+      renderMenu();
+    }
 
     function setFilter(cat, btn) {
       activeFilter = cat;
@@ -482,8 +466,8 @@
     }
 
     function openModal(id, name) {
-      if (reservations[id]) return; // Já bloqueado
-      pendingItem = { id, name };
+      if (reservations[String(id)]) return;
+      pendingItem = { id: String(id), name };
       document.getElementById("modal-item-name").textContent = name;
       document.getElementById("giver-name").value = "";
       document.getElementById("reserve-modal").classList.add("open");
@@ -495,21 +479,40 @@
       document.getElementById("reserve-modal").classList.remove("open");
     }
 
-    function confirmReservation() {
+    async function confirmReservation() {
       if (!pendingItem) return;
+      const confirmBtn = document.getElementById("confirm-btn");
       const giverName = document.getElementById("giver-name").value.trim();
+      const { id, name } = pendingItem;
 
-      reservations[pendingItem.id] = { name: giverName };
+      confirmBtn.disabled = true;
+
+      if (API_URL) {
+        try {
+          const res = await fetch(API_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ id, itemName: name, name: giverName })
+          });
+          const result = await res.json();
+          if (!result.ok && result.alreadyReserved) {
+            await loadReservations();
+            closeModal();
+            confirmBtn.disabled = false;
+            return;
+          }
+        } catch (e) {
+          setStatus("Erro ao salvar reserva. Tente novamente.");
+          confirmBtn.disabled = false;
+          return;
+        }
+      }
+
+      reservations[id] = { name: giverName };
       localStorage.setItem(STORAGE_KEY, JSON.stringify(reservations));
-
-      const msg = giverName
-        ? `Oi Robson! Aqui é ${giverName}. Reservei "${pendingItem.name}" no seu chá de casa nova!`
-        : `Oi Robson! Reservei "${pendingItem.name}" no seu chá de casa nova!`;
-
-      const itemToOpen = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`;
+      confirmBtn.disabled = false;
       closeModal();
-      renderMenu();
-      window.open(itemToOpen, "_blank", "noopener");
+      await loadReservations();
     }
 
     function renderMenu() {
@@ -523,7 +526,7 @@
           <h2 class="course-title">${course.title}</h2>
           <ul class="menu-list">
             ${course.items.map(item => {
-              const res = reservations[item.id];
+              const res = reservations[String(item.id)];
               const isPicked = Boolean(res);
               const badgeText = isPicked
                 ? (res.name ? `Reservado por ${res.name}` : "Reservado")
@@ -562,7 +565,7 @@
       if (e.key === "Escape") closeModal();
     });
 
-    renderMenu();
+    loadReservations();
   </script>
 </body>
 </html>
