@@ -352,7 +352,6 @@
   </div>
 
   <script>
-    // Cole aqui a URL do App da Web do Google Apps Script para bloquear para todos os convidados
     const API_URL = "https://script.google.com/macros/s/AKfycbzM6ikyfL4rPxrjitl2sCS6u_Pdi4FU1MtDKKCR0Ll3ylZE-xpSS0IuTDwfilrnUzUk7A/exec";
     const STORAGE_KEY = "robson_menu_reservations";
 
@@ -508,7 +507,7 @@
         }
       }
 
-      reservations[id] = { name: giverName };
+      reservations[id] = { reserved: true };
       localStorage.setItem(STORAGE_KEY, JSON.stringify(reservations));
       confirmBtn.disabled = false;
       closeModal();
@@ -528,16 +527,13 @@
             ${course.items.map(item => {
               const res = reservations[String(item.id)];
               const isPicked = Boolean(res);
-              const badgeText = isPicked
-                ? (res.name ? `Reservado por ${res.name}` : "Reservado")
-                : "";
               const safeName = item.name.replace(/'/g, "\\'");
 
               return `
                 <li class="menu-row ${isPicked ? "picked" : ""}">
                   <div class="item-main">
                     <span class="item-name">${item.name}</span>
-                    ${isPicked ? `<span class="item-giver">${badgeText}</span>` : ""}
+                    ${isPicked ? `<span class="item-giver">Reservado</span>` : ""}
                   </div>
                   <div class="item-actions">
                     <button
